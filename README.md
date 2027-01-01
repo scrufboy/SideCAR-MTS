@@ -28,9 +28,28 @@ That’s why I built **SideCAR**. It rides alongside the player and keeps the br
 
 In an isolated V5 Studio test, discovery found **24 playlists** on a network music share. We picked one. All **641 FLAC tracks** resolved in order, with **87 distinct covers**, **641 verified Sonic profiles** and **one Quick Launch entry**. The original playlist stayed byte-for-byte unchanged. This checked preparation and launch readiness. It didn’t measure on-air audio.
 
-## Where the project is heading
+## From a Strapi plugin to a Windows studio
 
-V4 paired Strapi with MPV. V5 brings the studio controls and library into an Electron desktop app, with MPV still running as a separate player. We're exploring whether an embedded player could put everything in one window while preserving the same control and audio routing.
+**V4 started inside Strapi.** I needed one place to prepare a music library and serve the same track information to every OBS scene. The plugin tied the catalog to MPV, then gave each presentation a way to follow the player. That’s where 5ALIVE, Sonic and the shared artwork modules took shape.
+
+**V5 made SideCAR a desktop application.** The Electron window is the control surface. A separate Node.js process runs the library, SQLite database, Stream Deck bridge and local event feed. MPV handles playback. Closing the window leaves the engine in the tray, so I can reopen Studio without interrupting a song. If I close MPV between shows, the next Quick Launch starts a new player.
+
+The OBS pages still use the same local addresses. On connection, each page receives the current track state. After that, the engine pushes changes as they happen. A scene can prepare its next cover while another scene is on air.
+
+### What changed on the same machine?
+
+We compared the V4 and V5 engines with the same catalog, playlists, player and Electron window setup. These are short, controlled playback samples. Memory is the average working set of the interface and backend together, excluding MPV.
+
+| Playlist | V4 memory | V5 memory | Median playlist selection, V4 → V5 |
+| --- | ---: | ---: | ---: |
+| Jazz Fusion | 814 MiB | 629 MiB | 93.7 → 96.9 ms |
+| Progressive Ambient | 866 MiB | 624 MiB | 61.3 → 61.8 ms |
+
+The studio used **23–28% less memory** with similar selection times. The timer ran from the controller handler to matching playback state. That leaves the physical button, audio device and OBS output outside the measurement.
+
+## What comes next
+
+The working installation is Windows x64. The next milestone is a clean setup on a second machine. A broadcaster should be able to select a music folder and audio device, connect OBS, and run a first show without inheriting my studio’s settings.
 
 **This is a project showcase.** The application, source and downloads remain private.
 
